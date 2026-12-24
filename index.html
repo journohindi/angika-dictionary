@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>अंगिका डिक्शनरी</title>
+<meta name="claude:search" content="Searchable Angika to Hindi and English dictionary website draft. Visitors search in Devanagari, Roman, Hindi or English, read meanings, get live spelling suggestions, agree or disagree, suggest corrections or a photo, and add new words under their own name. Bright yellow, magenta and green in the style of Manjusha folk art. Also called Angika Dictionary or अंगिका शब्दकोश.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0215);--ink:light-dark(#33101f,#fdeef5);--soft:light-dark(#6b4657,#d9b3c6);--card:light-dark(#fdeaf2,#3a0828);--word:light-dark(#b80d55,#ffd21e);--line:light-dark(#efc4d7,#5d1a42);--green:light-dark(#0b6b3d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,'Noto Sans Devanagari',sans-serif;overflow-x:clip}
+h1,h2,h3,button,.sun text{font-family:'Baloo 2',Mukta,'Noto Sans Devanagari',sans-serif}
+.in{max-width:1160px;margin:auto;padding-inline:20px}
+.trim{height:44px;background:#ffc81e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='44'%3E%3Cpath d='M0 44Q22-14 44 44' fill='%230f8a50'/%3E%3Cpath d='M44 44Q66-14 88 44' fill='%23e5126b'/%3E%3Cg fill='%23ffc81e'%3E%3Ccircle cx='22' cy='30' r='5'/%3E%3Ccircle cx='66' cy='30' r='5'/%3E%3C/g%3E%3Cg fill='%23e5126b'%3E%3Ccircle cx='0' cy='9' r='4'/%3E%3Ccircle cx='44' cy='9' r='4'/%3E%3Ccircle cx='88' cy='9' r='4'/%3E%3C/g%3E%3C/svg%3E") 50% 0/88px 44px repeat-x}
+.trim.f{transform:scaleY(-1)}
+.draft{background:#ffd21e;color:#4a0632;text-align:center;padding:6px 16px;font-weight:600;font-size:15px}
+header{background:#7d0a45;color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:28px}
+h1{font-weight:800;font-size:clamp(40px,7vw,68px);line-height:1.1;margin:0;color:#ffd21e}
+header p{margin:6px 0 20px;font-size:19px;max-width:30em}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;height:58px;border:0;border-radius:14px;padding:0 18px;font:600 20px Mukta,sans-serif;background:#fff;color:#33101f}
+input::placeholder{color:#7a5a69;font-weight:400}
+:focus-visible{outline:3px solid #1c9c5e;outline-offset:3px}
+.sun{width:100%;max-width:400px;justify-self:center;display:block}
+h2{font-weight:800;font-size:32px;line-height:1.2;margin:0}
+main{padding-block:28px 48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+button{min-height:44px;border:2px solid var(--line);border-radius:22px;background:none;color:var(--ink);padding:4px 16px;font-weight:700;font-size:16px;cursor:pointer}
+button[aria-pressed=true]{background:#7d0a45;border-color:#7d0a45;color:#fff}
+#n{margin:0 0 14px;color:var(--soft)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:0;margin:0;list-style:none}
+#list li{background:var(--card);border-radius:18px;padding:16px 18px}
+h3{margin:0;font-weight:800;font-size:28px;line-height:1.25;color:var(--word)}
+h3 small{font:400 16px Mukta,sans-serif;color:var(--soft);margin-inline-start:8px}
+#list p{margin:4px 0 0}.en{color:var(--soft)}
+.ex{border-top:1px solid var(--line);padding-top:8px;margin-top:10px!important}
+.st{font-size:14px;font-weight:600;color:var(--green);margin-top:8px!important}.st.q{color:var(--word)}
+.about{background:#ffc81e;color:#4a0632}
+.about .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px 48px;padding-block:36px}
+.about p{margin:8px 0;max-width:34em}.about a{color:#7d0a45;font-weight:600}
+footer{background:#4a0632;color:#fff;padding-block:20px;font-size:15px}
+#list li{display:flex;flex-direction:column}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}.act button{font-size:15px;padding:2px 13px}
+.by{align-self:flex-end;font-size:14px;color:var(--soft)}
+.offer{background:#0b6b3d;color:#fff}.offer .in{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between;padding-block:22px}
+.offer div div{flex:1 1 340px}.offer h2{font-size:28px;color:#ffd21e}.offer p{margin:4px 0 0;max-width:36em}
+.go{background:#ffd21e;border-color:#ffd21e;color:#4a0632;font-size:18px;min-height:50px;border-radius:25px;padding:6px 24px}
+header .in{position:relative;z-index:2}.sg{position:relative}
+.sg ul{position:absolute;z-index:5;inset:calc(100% + 6px) 0 auto;margin:0;padding:6px;list-style:none;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;max-height:330px;overflow:auto;box-shadow:0 10px 30px #1f021555}
+.sg li{min-height:44px;padding:6px 12px;border-radius:9px;cursor:pointer;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.sg li b{font:700 19px 'Baloo 2',Mukta,sans-serif;color:var(--word)}.sg li span{color:var(--soft);font-size:15px}.sg li.hd{cursor:default;min-height:0;font-size:14px;font-weight:600}
+.sg li[aria-selected=true]{background:var(--card)}
+#list img,.prev img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:10px}
+a.go{display:inline-flex;align-items:center;text-decoration:none;font-family:'Baloo 2',Mukta,sans-serif;font-weight:700}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:22px;padding:22px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#1f0215b3}dialog h2{font-size:27px;margin-bottom:4px}dialog p{margin:4px 0 14px}
+dialog input:not([type=checkbox]),dialog select,dialog textarea{width:100%;height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:400 17px Mukta,sans-serif;background:var(--bg);color:var(--ink)}
+dialog textarea{height:88px;padding-block:10px;resize:vertical}dialog label{margin:12px 0 4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 14px}
+dialog label.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;min-height:32px}.ck input{flex:none;width:22px;height:22px;accent-color:#0b6b3d}
+.end{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}.hp{position:absolute;left:-9999px}
+#ok{outline:0}#err{color:var(--word);font-weight:600;margin:10px 0 0}.prev{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column}.prev p{margin:4px 0 0}
+@media(max-width:640px){header .in{grid-template-columns:minmax(0,1fr);padding-block:22px 10px}.sun{max-width:250px}header p{margin-bottom:14px}}
+</style></head><body>
+<div class="draft" id="soon">सुझाव और फ़ोटो भेजना जल्द शुरू होगा। अभी आप शब्द खोज और पढ़ सकते हैं।</div>
+<header><div class="trim"></div><div class="in"><div>
+<h1>अंगिका डिक्शनरी</h1>
+<p>अंगिका के शब्द, हिन्दी और English अर्थ के साथ।</p>
+<label for="q">शब्द खोजें</label>
+<div class="sg"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qs" aria-autocomplete="list" placeholder="चंगेरी, changeri, टोकरी, basket"><ul id="qs" role="listbox" aria-label="मिलते-जुलते शब्द" hidden></ul></div>
+</div>
+<svg class="sun" viewBox="0 0 400 400" role="img" aria-label="चंगेरी यानी अनाज रखने की डलिया का चित्र">
+<g id="petals"></g><circle cx="200" cy="175" r="128" fill="#ffc81e"/><circle cx="200" cy="175" r="118" fill="none" stroke="#e5126b" stroke-width="4"/>
+<ellipse cx="200" cy="247" rx="78" ry="11" fill="#e0a300"/>
+<path d="M112 165Q200 95 288 165Z" fill="#fff3c9"/><g fill="#f2d98a"><circle cx="160" cy="150" r="5"/><circle cx="185" cy="136" r="5"/><circle cx="212" cy="143" r="5"/><circle cx="238" cy="150" r="5"/><circle cx="200" cy="155" r="5"/></g>
+<path d="M104 165H296L262 244Q200 258 138 244Z" fill="#0f8a50"/><path d="M200 165H296L262 244Q232 252 200 252Z" fill="#0b6b3d"/>
+<path d="M112 184H288M120 204H280M129 224H271" stroke="#ffd21e" stroke-width="5" stroke-dasharray="14 9"/>
+<rect x="96" y="156" width="208" height="18" rx="9" fill="#e5126b"/>
+<text x="200" y="388" text-anchor="middle" font-size="32" font-weight="800" fill="#ffd21e">चंगेरी: डलिया</text></svg>
+</div></header>
+<section class="offer"><div class="in"><div><h2>आज ही अपने नाम से शब्द जोड़ें</h2><p>आपका शब्द अप्रूव होते ही आपके नाम के साथ डिक्शनरी में छपेगा।</p></div><button type="button" class="go" id="add">नया शब्द जोड़ें</button></div></section>
+<main class="in"><div class="chips" id="chips" role="group" aria-label="श्रेणी चुनें"></div><p id="n" role="status">शब्द लोड हो रहे हैं…</p><ul id="list"></ul></main>
+<section class="about"><div class="in"><div><h2>शब्द कहाँ से आए</h2><p>ये शब्द अंगिका बोलने वालों ने <a href="https://www.facebook.com/journohindiofficial/videos/1733401545019424">अंगिका गपशप लाइव</a> और उसकी पोस्ट के कमेंट्स में लिखे।</p></div>
+<div><h2>आप भी योगदान दें</h2><p>सही अर्थ बताएँ, नया शब्द जोड़ें या शब्द की सबसे सही फ़ोटो भेजें। हर योगदान जाँच के बाद आपके नाम के साथ छपता है।</p></div></div></section>
+<footer><div class="in"><b>संस्थापक: मुजीबुर रहमान</b><br>© 2026 अंगिका डिक्शनरी। सर्वाधिकार सुरक्षित। बिना इजाज़त साइट, डिज़ाइन या शब्दों का संग्रह कॉपी न करें।</div></footer><div class="trim f"></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="f1"></form><form id="f2" hidden>
+<h2>अपने बारे में बताएँ</h2><p>इससे पता चलता है कि यह शब्द किस इलाके में बोला जाता है।</p>
+<div class="two"><div><label for="nm">नाम</label><input id="nm" autocomplete="name" required maxlength="80"></div><div><label for="em">ईमेल</label><input id="em" type="email" autocomplete="email" required maxlength="120"></div>
+<div><label for="sta">राज्य</label><select id="sta" required><option value="">चुनें</option><option>बिहार</option><option>झारखंड</option><option>पश्चिम बंगाल</option><option>नेपाल</option><option>दूसरी जगह</option></select></div>
+<div><label for="dis">ज़िला</label><input id="dis" list="dl" autocomplete="off" required maxlength="60"><datalist id="dl"></datalist></div>
+<div><label for="blk">प्रखंड (थाना)</label><input id="blk" autocomplete="off" required maxlength="60"></div><div><label for="pan">पंचायत (हो सके तो)</label><input id="pan" autocomplete="off" maxlength="60"></div></div>
+<div class="hp" aria-hidden="true"><label for="web">Website</label><input id="web" tabindex="-1" autocomplete="off"></div>
+<label class="ck"><input type="checkbox" id="cr" checked><span>अप्रूव होने पर मेरा नाम और ज़िला साइट पर दिखाएँ</span></label>
+<label class="ck"><input type="checkbox" id="lic" required><span>यह मेरा अपना योगदान है। मैं अंगिका डिक्शनरी को इसे छापने और इस्तेमाल करने की इजाज़त देता/देती हूँ। मेरा ईमेल साइट पर नहीं दिखेगा।</span></label>
+<label class="ck"><input type="checkbox" id="rem" checked><span>इस फ़ोन या कंप्यूटर पर मेरी जानकारी याद रखें</span></label>
+<p id="err" role="alert"></p><div class="end"><button type="button" data-x="back">पीछे</button><button class="go" id="snd">भेजें</button></div></form><div id="ok" hidden tabindex="-1"></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+$('petals').innerHTML=Array.from({length:16},(_,i)=>`<path d="M200 40Q178 18 200-8Q222 18 200 40Z" transform="rotate(${i*22.5} 200 175) translate(0 10)" fill="${i%2?'#e5126b':'#1c9c5e'}"/>`).join('');
+// fold spelling differences: nukta, chandrabindu/anusvara, case
+const fold=s=>String(s||'').normalize('NFD').replace(/\u093c/g,'').replace(/\u0901/g,'\u0902').toLowerCase();
+// phonetic key: Devanagari and loose Roman spellings meet in one form (केतारी, ketari, ketaaree -> ketari)
+const C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'ch','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'f','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'w','श':'s','ष':'s','स':'s','ह':'h'},
+V={'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ए':'e','ऐ':'e','ओ':'o','औ':'o','ऋ':'ri','ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','े':'e','ै':'e','ो':'o','ौ':'o','ृ':'ri','ं':'n'};
+const key=s=>{s=fold(s);let o='';for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];if(C[c])o+=C[c]+(n&&C[n]?'a':'');else o+=V[c]??(/[a-z]/.test(c)?c:'')}
+ return o.replace(/chh/g,'ch').replace(/ph/g,'f').replace(/sh/g,'s').replace(/z/g,'j').replace(/v/g,'w').replace(/ee|ii/g,'i').replace(/oo|uu/g,'u').replace(/ai/g,'e').replace(/au|ou/g,'o').replace(/aa+/g,'a').replace(/(.)\1+/g,'$1')};
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(p[j]+1,n[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=n}return p[b.length]};
+// best matches for what was typed: {near:false} starts-with/contains, {near:true} only similar spellings
+function find(t,max=8){
+ const q=fold(t.trim()),k=key(t);if(!q)return{near:false,L:[]};
+ const sc=w=>{const f=fold(w.w),ro=fold(w.r);return f===q||ro===q?0:f.startsWith(q)||ro.startsWith(q)?1:k&&(w.p.startsWith(k)||w.p2.startsWith(k))?2:w.k.includes(q)?3:k.length>2&&w.p.includes(k)?4:9};
+ let L=W.map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]);
+ if(L.length)return{near:false,L:L.slice(0,max).map(x=>x[1])};
+ if(k.length<3)return{near:true,L:[]};
+ const lim=k.length<5?1:k.length<8?2:3;
+ L=W.map(w=>[Math.min(lev(k,w.p),lev(k,w.p2)),w]).filter(x=>x[0]<=lim).sort((a,b)=>a[0]-b[0]);
+ return{near:true,L:L.slice(0,max).map(x=>x[1])};
+}
+// live suggestion list under an input; pick(word) runs when one is chosen
+function suggest(inp,ul,pick,head){
+ let at=-1,L=[];const close=()=>{ul.hidden=true;at=-1;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant')};
+ const paint=()=>{[...ul.querySelectorAll('[role=option]')].forEach((e,i)=>{e.setAttribute('aria-selected',i===at);if(i===at){e.scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant',e.id)}})};
+ const run=()=>{const r=find(inp.value);L=r.L;at=-1;if(!L.length)return close();const h=r.near?'मिलते-जुलते शब्द':head;
+  ul.innerHTML=(h?`<li class="hd" role="presentation">${h}</li>`:'')+L.map((w,i)=>`<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false"><b>${esc(w.w)}</b><span>${esc(w.r)}${w.h?' · '+esc(w.h):''}</span></li>`).join('');ul.hidden=false;inp.setAttribute('aria-expanded','true')};
+ inp.addEventListener('input',run);inp.addEventListener('blur',()=>setTimeout(close,150));
+ ul.addEventListener('pointerdown',e=>e.preventDefault());
+ ul.addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(x){const w=L[x.dataset.i];close();pick(w)}});
+ inp.addEventListener('keydown',e=>{if(ul.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;paint()}else if(e.key==='Enter'){if(at>=0){e.preventDefault();const w=L[at];close();pick(w)}else close()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}});
+}
+const ASK='अर्थ बताइए';let W=[],cat='सभी';
+const st={N:'इसका अर्थ क्या है?'};
+function draw(){
+ const t=$('q').value.trim(),R=t?find(t,W.length):{near:false,L:W};
+ const L=R.L.filter(w=>cat==='सभी'||(cat===ASK?w.s==='N':w.c===cat));
+ $('n').textContent=L.length?(R.near?'यह वर्तनी नहीं मिली। इससे मिलते-जुलते शब्द: ':'')+L.length+' शब्द':'यह शब्द अभी डिक्शनरी में नहीं है। दूसरी वर्तनी या श्रेणी "सभी" चुनकर देखें।';
+ $('list').innerHTML=L.map(w=>`<li>${w.img?`<img src="${esc(w.img)}" alt="${esc(w.w)}" loading="lazy">`:''}<h3>${esc(w.w)}<small lang="en">${esc(w.r)}</small></h3>${w.h?`<p>${esc(w.h)}</p><p class="en" lang="en">${esc(w.e)}</p>`:''}${w.x?`<p class="ex">${esc(w.x)}</p>`:''}${st[w.s]?`<p class="st q">${st[w.s]}</p>`:''}<div class="act">${w.h?`<button type="button" data-a="yes" data-w="${esc(w.w)}">सहमत${w.a?' '+(+w.a):''}</button><button type="button" data-a="no" data-w="${esc(w.w)}">असहमत${w.d?' '+(+w.d):''}</button>`:''}<button type="button" data-a="fix" data-w="${esc(w.w)}">${w.h?'सुझाव दें':'अर्थ बताएँ'}</button><button type="button" data-a="photo" data-w="${esc(w.w)}">फ़ोटो भेजें</button></div>${w.by?`<p class="by">जोड़ा: ${esc(w.by)}</p>`:''}${w.imgby?`<p class="by">फ़ोटो: ${esc(w.imgby)}</p>`:''}</li>`).join('');
+}
+$('q').addEventListener('input',draw);suggest($('q'),$('qs'),w=>{$('q').value=w.w;draw()},'');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);draw()});
+fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ W=d.map(w=>({...w,k:fold([w.w,w.r,w.h,w.e].join(' ')),p:key(w.w),p2:key(w.r)}));
+ $('chips').innerHTML=['सभी',...new Set(W.map(w=>w.c).filter(c=>c!=='और')),'और',ASK].map((c,i)=>`<button type="button" data-c="${esc(c)}" aria-pressed="${!i}">${esc(c)}</button>`).join('');draw();
+}).catch(()=>{$('n').textContent='शब्द लोड नहीं हो सके। पेज दोबारा खोलें।'});
+
+// ---- contributions ----
+// Fill in after the Google Form exists: url = ".../formResponse", ids = its entry.NNN names.
+// While url is empty the page sends nothing and says so.
+const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSfqwZZmYeiJHO9F3rc9D2vbFDCJ33HXSAgZLcgZdosK9_leBQ/formResponse',ids:{kind:'entry.538089683',word:'entry.590835025',text:'entry.599753567',english:'entry.1604458668',example:'entry.731436607',name:'entry.1661465433',email:'entry.1283257735',state:'entry.541533626',district:'entry.855383798',block:'entry.1085044363',panchayat:'entry.14590470',credit:'entry.1882115252'}};
+// Google Form with the file-upload question (images only, 10 MB). Opened prefilled; url ends in /viewform.
+const PHOTO={url:'https://docs.google.com/forms/d/e/1FAIpQLSccWwFO3JatQTtWZwRTRjx33X19h2PH-AXfwLP6T6vPoWkm9g/viewform',ids:{word:'entry.288852434',name:'entry.1969693690',email:'entry.799029487',state:'entry.1928056651',district:'entry.464477651',block:'entry.1660537575',panchayat:'entry.252367528',credit:'entry.1325659155'}};
+$('soon').hidden=!!(FORM.url&&PHOTO.url);
+const DIST={'बिहार':'अररिया,अरवल,औरंगाबाद,कटिहार,किशनगंज,कैमूर,खगड़िया,गया,गोपालगंज,जमुई,जहानाबाद,दरभंगा,नवादा,नालंदा,पटना,पश्चिम चंपारण,पूर्णिया,पूर्वी चंपारण,बक्सर,बाँका,बेगूसराय,भागलपुर,भोजपुर,मधुबनी,मधेपुरा,मुंगेर,मुज़फ़्फ़रपुर,रोहतास,लखीसराय,वैशाली,शिवहर,शेखपुरा,समस्तीपुर,सहरसा,सारण,सिवान,सीतामढ़ी,सुपौल','झारखंड':'कोडरमा,खूँटी,गढ़वा,गिरिडीह,गुमला,गोड्डा,चतरा,जामताड़ा,दुमका,देवघर,धनबाद,पलामू,पश्चिमी सिंहभूम,पाकुड़,पूर्वी सिंहभूम,बोकारो,राँची,रामगढ़,लातेहार,लोहरदगा,साहिबगंज,सिमडेगा,सराइकेला-खरसावाँ,हज़ारीबाग','पश्चिम बंगाल':'उत्तर दिनाजपुर,दक्षिण दिनाजपुर,मालदा,मुर्शिदाबाद,बीरभूम'};
+const dlg=$('dlg'),f1=$('f1'),f2=$('f2'),ok=$('ok'),ME=['nm','em','sta','dis','blk','pan'];let cur={};
+const T={new:['नया शब्द जोड़ें','अप्रूव होने पर यह आपके नाम से छपेगा।'],fix:['सुझाव दें','सही अर्थ, दूसरी वर्तनी या वाक्य, जो भी बताना हो लिखें।'],no:['आप असहमत हैं','आपके इलाके में इसका अर्थ क्या है? चाहें तो लिखें।'],yes:['आप सहमत हैं',''],photo:['फ़ोटो भेजें','आपके पास इस शब्द की सबसे सही फ़ोटो है तो उसका योगदान दें। अप्रूव होने पर फ़ोटो आपके नाम के साथ यहाँ लगेगी।']};
+const show=x=>{for(const e of[f1,f2,ok])e.hidden=e!==x;const h=x.querySelector('h2');document.querySelectorAll('#dt').forEach(e=>e.removeAttribute('id'));h.id='dt'};
+const val=i=>$(i)?.value.trim()||'';
+function open(kind,word=''){
+ cur={kind,word};const w=W.find(x=>x.w===word),[t,sub]=T[kind],fresh=kind==='new',ask=kind==='fix'&&w&&!w.h;
+ f1.innerHTML=`<h2>${ask?'अर्थ बताएँ':t}${fresh?'':': '+esc(word)}</h2><p>${ask?'आपके यहाँ इस शब्द का अर्थ क्या है?':sub}</p>${fresh?'<div class="two"><div><label for="nw">अंगिका शब्द (हिन्दी या English अक्षरों में)</label><div class="sg"><input id="nw" required maxlength="60" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ns" aria-autocomplete="list"><ul id="ns" role="listbox" aria-label="पहले से मौजूद शब्द" hidden></ul></div></div><div><label for="ne">English अर्थ (हो सके तो)</label><input id="ne" maxlength="120"></div></div>':''}<label for="tx">${fresh||ask?'हिन्दी अर्थ':'आपका सुझाव'}</label><textarea id="tx" maxlength="600" ${kind==='no'?'':'required'}></textarea>${fresh||ask?'<label for="xs">अंगिका में एक वाक्य (हो सके तो)</label><input id="xs" maxlength="200">':''}<div class="end"><button type="button" data-x="close">बंद करें</button><button class="go">आगे बढ़ें</button></div>`;
+ if(kind==='photo')f1.innerHTML=`<h2>${t}: ${esc(word)}</h2><p>${sub}</p><p>सिर्फ़ फ़ोटो भेजें, वीडियो नहीं। साइज़ 10 MB तक। फ़ोटो आपकी अपनी खींची हुई हो। इसके लिए Google (Gmail) अकाउंट चाहिए।</p><div class="end"><button type="button" data-x="close">बंद करें</button><button class="go">आगे बढ़ें</button></div>`;
+ if(fresh)suggest($('nw'),$('ns'),w=>open('fix',w.w),'ये शब्द पहले से हैं');
+ $('err').textContent='';try{const m=JSON.parse(localStorage.getItem('angika-me')||'{}');for(const i of ME)if(m[i])$(i).value=m[i];}catch{}
+ dists();show(kind==='yes'?f2:f1);if(!dlg.open)dlg.showModal();
+}
+const dists=()=>{$('dl').innerHTML=(DIST[$('sta').value]||'').split(',').filter(Boolean).map(d=>`<option value="${d}">`).join('')};
+$('sta').addEventListener('change',dists);
+$('add').addEventListener('click',()=>open('new'));
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)open(b.dataset.a,b.dataset.w)});
+dlg.addEventListener('click',e=>{const x=e.target.dataset.x;if(x==='close'||(x==='back'&&cur.kind==='yes'))dlg.close();else if(x==='back')show(f1)});
+f1.addEventListener('submit',e=>{e.preventDefault();show(f2);$('nm').focus()});
+f2.addEventListener('submit',async e=>{
+ e.preventDefault();if(!ME.slice(0,5).every(val)){$('err').textContent='पंचायत को छोड़कर सभी खाने भरें।';return}
+ if(val('web'))return dlg.close();
+ const d={kind:cur.kind,word:cur.word||val('nw'),text:val('tx'),english:val('ne'),example:val('xs'),name:val('nm'),email:val('em'),state:val('sta'),district:val('dis'),block:val('blk'),panchayat:val('pan'),credit:$('cr').checked?'yes':'no'};
+ try{$('rem').checked?localStorage.setItem('angika-me',JSON.stringify(Object.fromEntries(ME.map(i=>[i,val(i)])))):localStorage.removeItem('angika-me')}catch{}
+ $('snd').disabled=true;$('err').textContent='';
+ try{if(FORM.url&&d.kind!=='photo'){const b=new URLSearchParams();for(const k in FORM.ids)b.set(FORM.ids[k],d[k]);await fetch(FORM.url,{method:'POST',mode:'no-cors',body:b})}}
+ catch{$('err').textContent='भेजा नहीं जा सका। इंटरनेट देखकर दोबारा भेजें।';return}finally{$('snd').disabled=false}
+ const by=d.credit==='yes'?`<p class="by">जोड़ा: ${esc(d.name)}, ${esc(d.district)}</p>`:'';
+ ok.innerHTML=`<h2>${d.kind==="photo"&&PHOTO.url?"अब फ़ोटो चुनें":"धन्यवाद, "+esc(d.name)+"!"}</h2><p>${(d.kind==='photo'?PHOTO.url:FORM.url)?d.kind==='photo'?'नीचे का बटन Google Form खोलेगा। आपकी जानकारी उसमें पहले से भरी होगी, बस फ़ोटो चुनकर भेज दें।':'आपका सुझाव भेज दिया गया है। जाँच के बाद यह साइट पर आएगा।':'भेजने की सुविधा अभी शुरू नहीं हुई है, इसलिए यह योगदान कहीं नहीं गया। कृपया जल्द दोबारा आएँ।'}</p>${d.kind==='new'?`<p>अप्रूव होने पर आपका शब्द ऐसा दिखेगा:</p><div class="prev"><h3>${esc(d.word)}</h3><p>${esc(d.text)}</p>${d.english?`<p class="en">${esc(d.english)}</p>`:''}${d.example?`<p class="ex">${esc(d.example)}</p>`:''}${by}</div>`:''}<div class="end"><button type="button" ${d.kind==='photo'&&PHOTO.url?'':'class="go"'} data-x="close">ठीक है</button>${d.kind==='photo'&&PHOTO.url?`<a class="go" target="_blank" rel="noopener" href="${esc(PHOTO.url+'?'+new URLSearchParams(Object.entries(PHOTO.ids).map(([k,v])=>[v,d[k]])))}">फ़ोटो चुनें</a>`:''}</div>`;
+ show(ok);ok.focus();
+});
+}</script></body></html>
