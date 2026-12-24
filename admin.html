@@ -13,7 +13,7 @@ main{max-width:820px!important}#msg{min-height:1.5em;margin:0 0 14px;font-weight
 .card label{margin:10px 0 4px;font-size:15px}
 .card input,.card select,.card textarea,#fw{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:400 17px Mukta,sans-serif;background:var(--bg);color:var(--ink)}
 .card textarea{height:76px;padding-block:8px;resize:vertical}.kind{font-size:14px;font-weight:600;color:var(--green);margin:0}
-#fw{margin-bottom:14px}#in{text-align:center;padding-block:40px}
+#fw{margin-bottom:14px}.pics{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.pics figure{margin:0;flex:1 1 240px}.pics img{width:100%;min-height:120px;max-height:420px;object-fit:contain;border-radius:12px;background:var(--bg)}figcaption{font-size:14px;color:var(--soft)}#in{text-align:center;padding-block:40px}
 </style></head><body>
 <div class="bar"><div class="in"><h1>एडमिन</h1><div><a href="./">डिक्शनरी देखें</a><button type="button" id="out" hidden>लॉगआउट</button></div></div></div>
 <main class="in"><p id="msg" role="status">खुल रहा है…</p>
@@ -30,7 +30,7 @@ const auth=getAuth(app),db=getFirestore(app),LIST=doc(db,'public','words');
 /*TEST*/
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
-const CATS=['कपड़े','खाना','खेती-पशु','घर-रसोई','प्रकृति','बोलचाल','और'],KIND={new:'नया शब्द',fix:'सुझाव',no:'असहमत',yes:'सहमत'};
+const CATS=['कपड़े','खाना','खेती-पशु','घर-रसोई','प्रकृति','बोलचाल','और'],KIND={new:'नया शब्द',fix:'सुझाव',no:'असहमत',yes:'सहमत',photo:'फ़ोटो'};
 let W=[],S=[],tab='new',busy=false;
 // rough Roman spelling for a Devanagari word; the admin can correct it
 const C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h'},
@@ -42,23 +42,34 @@ const fields=v=>`<div class="two"><div><label>अंगिका शब्द (�
 <label>हिन्दी अर्थ<textarea name="h" maxlength="600">${esc(v.h)}</textarea></label><label>English अर्थ<input name="e" maxlength="200" value="${esc(v.e)}"></label><label>उदाहरण वाक्य<input name="x" maxlength="400" value="${esc(v.x)}"></label>
 <div class="two"><div><label>श्रेणी<select name="c">${CATS.map(c=>`<option${c===(v.c||'और')?' selected':''}>${c}</option>`).join('')}</select></label></div><div><label>साइट पर किसका नाम (खाली छोड़ सकते हैं)<input name="by" maxlength="160" value="${esc(v.by)}"></label></div></div>`;
 const when=t=>t?.toDate?t.toDate().toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+const who=d=>`<p class="who">${esc([d.name,d.panchayat,d.block,d.district,d.state].filter(Boolean).join(', '))}<br>${esc(d.email)} · ${esc(when(d.at))}${d.credit==='yes'?'':' · नाम न दिखाने को कहा है'}</p>`;
+const photo=(d,o,credit)=>`<form class="card" data-id="${esc(d.id)}" data-old="${esc(o?.w)}"><p class="kind">फ़ोटो</p><h3>${esc(d.word)}</h3><p class="now">${o?(o.h?esc(o.h)+(o.e?' · '+esc(o.e):''):'अर्थ नहीं है'):'यह शब्द अब डिक्शनरी में नहीं है'}</p>
+ <div class="pics"><figure><img data-up="${esc(d.id)}" alt="भेजी गई फ़ोटो"><figcaption>भेजी गई फ़ोटो</figcaption></figure>${o?.img?`<figure><img data-ph="${esc(o.img)}" alt="अभी साइट पर लगी फ़ोटो"><figcaption>अभी यह लगी है, अप्रूव करने पर बदल जाएगी</figcaption></figure>`:''}</div>${who(d)}
+ ${o?`<label>साइट पर किसका नाम (खाली छोड़ सकते हैं)<input name="imgby" maxlength="160" value="${esc(credit)}"></label>`:''}<div class="end"><button type="button" data-do="no">हटाएँ</button>${o?'<button class="go">फ़ोटो अप्रूव करें</button>':''}</div></form>`;
+const got=new Map();
+function pics(){
+ for(const i of document.querySelectorAll('img[data-up],img[data-ph]')){const p=i.dataset.up?'uploads/'+i.dataset.up:i.dataset.ph.startsWith('db:')?'photos/'+i.dataset.ph.slice(3):'';if(!p){i.src=i.dataset.ph;continue}
+  if(!got.has(p))got.set(p,getDoc(doc(db,p)).then(s=>{if(!s.exists())throw Error('none');return s.data().img}));
+  got.get(p).then(u=>{i.src=u},()=>{got.delete(p);i.alt='फ़ोटो नहीं खुली'})}
+}
 function card(d){
  const o=W.find(w=>same(w.w,d.word)),credit=d.credit==='yes'?d.name+', '+d.district:'';
+ if(d.kind==='photo')return photo(d,o,credit);
  const vote=o&&(d.kind==='yes'||(d.kind==='no'&&!d.text));
  const v=o?{...o,h:o.h||d.text,e:o.e||d.english,x:o.x||d.example,by:o.by||(d.kind==='no'?'':credit)}:{w:NAG.test(d.word)?d.word:'',r:NAG.test(d.word)?roman(d.word):d.word,h:d.text,e:d.english,x:d.example,c:'और',by:credit};
  return `<form class="card" data-id="${esc(d.id)}" data-old="${esc(o?.w)}"><p class="kind">${KIND[d.kind]||''}${d.kind==='new'&&o?' (यह शब्द पहले से है, अप्रूव करने पर उसी में बदलाव होगा)':''}</p><h3>${esc(d.word)}</h3>
  ${o?`<p class="now">अभी साइट पर: ${o.h?esc(o.h)+(o.e?' · '+esc(o.e):''):'अर्थ नहीं है'}</p>`:''}
  ${d.text||d.english||d.example?`<div class="said">${d.text?`<p>${esc(d.text)}</p>`:''}${d.english?`<p>English: ${esc(d.english)}</p>`:''}${d.example?`<p>उदाहरण: ${esc(d.example)}</p>`:''}</div>`:''}
- <p class="who">${esc([d.name,d.panchayat,d.block,d.district,d.state].filter(Boolean).join(', '))}<br>${esc(d.email)} · ${esc(when(d.at))}${d.credit==='yes'?'':' · नाम न दिखाने को कहा है'}</p>
+ ${who(d)}
  ${vote?'':fields(v)}
  <div class="end">${!vote&&o?.h&&d.text?`<button type="button" data-do="use" data-text="${esc(d.text)}">सुझाव को हिन्दी अर्थ में रखें</button>`:''}<button type="button" data-do="no">हटाएँ</button><button class="go">${vote?(d.kind==='yes'?'सहमति गिनें':'असहमति गिनें'):'अप्रूव करें'}</button></div></form>`;
 }
 function draw(){
  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  document.querySelector('[data-t=new]').textContent=`नए सुझाव (${S.length})`;$('fw').hidden=tab!=='words';
- if(tab==='new'){$('box').innerHTML=S.map(card).join('')||'<p>अभी कोई नया सुझाव नहीं है।</p>';return}
+ if(tab==='new'){$('box').innerHTML=S.map(card).join('')||'<p>अभी कोई नया सुझाव नहीं है।</p>';pics();return}
  const q=$('fw').value.trim().toLowerCase(),L=W.filter(w=>q?[w.w,w.r,w.h,w.e].join(' ').toLowerCase().includes(q):!w.h);
- $('box').innerHTML=(q?'':`<p>इन ${L.length} शब्दों का अर्थ अभी खाली है। किसी और शब्द के लिए ऊपर खोजें।</p>`)+L.slice(0,20).map(w=>`<form class="card" data-old="${esc(w.w)}"><h3>${esc(w.w)}</h3>${fields(w)}<div class="end"><button class="go">सेव करें</button></div></form>`).join('')+(L.length>20?`<p>पहले 20 दिख रहे हैं। बाकी के लिए खोजें।</p>`:q&&!L.length?'<p>यह शब्द नहीं मिला।</p>':'');
+ $('box').innerHTML=(q?'':`<p>इन ${L.length} शब्दों का अर्थ अभी खाली है। किसी और शब्द के लिए ऊपर खोजें।</p>`)+L.slice(0,20).map(w=>`<form class="card" data-old="${esc(w.w)}"><h3>${esc(w.w)}</h3>${w.img?`<div class="pics"><figure><img data-ph="${esc(w.img)}" alt="${esc(w.w)}"><figcaption>${w.imgby?'फ़ोटो: '+esc(w.imgby):'साइट पर लगी फ़ोटो'}</figcaption></figure></div>`:''}${fields(w)}<div class="end">${w.img?'<button type="button" data-do="unpic">फ़ोटो हटाएँ</button>':''}<button class="go">सेव करें</button></div></form>`).join('')+(L.length>20?`<p>पहले 20 दिख रहे हैं। बाकी के लिए खोजें।</p>`:q&&!L.length?'<p>यह शब्द नहीं मिला।</p>':'');pics();
 }
 async function load(){
  say('सुझाव आ रहे हैं…');
@@ -68,11 +79,13 @@ async function load(){
  say('');draw();
 }
 // change the published list and close the suggestion in one step, always starting from the newest list
-async function save(id,change,status){
+async function save(id,change,status,photo){
  const first=await (await fetch('words.json')).json();
  return runTransaction(db,async t=>{
-  let L=null;
-  if(change){const l=await t.get(LIST);L=l.exists()?JSON.parse(l.data().json):first;change(L);const json=JSON.stringify(L);if(new Blob([json]).size>1e6)throw Error('full');t.set(LIST,{json,at:serverTimestamp()})}
+  let L=null,up=null;const at=c=>doc(db,c,id);
+  if(photo&&id&&status==='approved'){up=await t.get(at('uploads'));if(!up.exists())throw Error('nopic')}
+  if(change){const l=await t.get(LIST);L=l.exists()?JSON.parse(l.data().json):first;const old=change(L);const json=JSON.stringify(L);if(new Blob([json]).size>1e6)throw Error('full');t.set(LIST,{json,at:serverTimestamp()});if(photo&&old?.startsWith('db:'))t.delete(doc(db,'photos',old.slice(3)))}
+  if(up)t.set(at('photos'),{img:up.data().img});if(photo&&id)t.delete(at('uploads'));
   if(id)t.update(doc(db,'suggestions',id),{status,done:serverTimestamp()});
   return L;
  });
@@ -82,11 +95,12 @@ async function run(form,job,done){
  try{const L=await job();if(L)W=L;if(form.dataset.id)S=S.filter(d=>d.id!==form.dataset.id);
   if(form.dataset.id||tab==='words')form.remove();document.querySelector('[data-t=new]').textContent=`नए सुझाव (${S.length})`;
   if(!$('box').querySelector('form'))draw();say(done)}
- catch(e){console.error(e);form.querySelectorAll('button').forEach(b=>b.disabled=false);say(e.message==='dup'?'इस नाम का शब्द पहले से है। दूसरी वर्तनी लिखें या उसी शब्द को सुधारें।':e.message==='gone'?'यह शब्द सूची में नहीं मिला। "ताज़ा करें" दबाएँ।':e.message==='full'?'शब्दों की सूची की जगह भर गई है। Claude को बताएँ।':'सेव नहीं हुआ। इंटरनेट देखकर दोबारा दबाएँ।',true)}
+ catch(e){console.error(e);form.querySelectorAll('button').forEach(b=>b.disabled=false);say(e.message==='dup'?'इस नाम का शब्द पहले से है। दूसरी वर्तनी लिखें या उसी शब्द को सुधारें।':e.message==='gone'?'यह शब्द सूची में नहीं मिला। "ताज़ा करें" दबाएँ।':e.message==='nopic'?'यह फ़ोटो अब नहीं मिली। "ताज़ा करें" दबाएँ।':e.message==='full'?'शब्दों की सूची की जगह भर गई है। Claude को बताएँ।':'सेव नहीं हुआ। इंटरनेट देखकर दोबारा दबाएँ।',true)}
  finally{busy=false}
 }
 $('box').addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,old=f.dataset.old,d=S.find(x=>x.id===f.dataset.id);
+ if(d?.kind==='photo'){const by=f.elements.imgby.value.trim();return run(f,()=>save(d.id,L=>{const o=L.find(w=>same(w.w,old));if(!o)throw Error('gone');const was=o.img;o.img='db:'+d.id;if(by)o.imgby=by;else delete o.imgby;return was},'approved',true),`"${old}" पर फ़ोटो लग गई।`)}
  if(!f.elements.w){const k=d.kind==='yes'?'a':'d';return run(f,()=>save(d.id,L=>{const o=L.find(w=>same(w.w,old));if(!o)throw Error('gone');o[k]=(+o[k]||0)+1},'approved'),`"${old}" में गिन लिया।`)}
  const v={};for(const k of ['w','r','h','e','x','c','by'])v[k]=f.elements[k].value.trim();
  if(!NAG.test(v.w)){say('अंगिका शब्द हिन्दी अक्षरों में लिखें।',true);f.elements.w.focus();return}
@@ -98,7 +112,8 @@ $('box').addEventListener('submit',e=>{
 });
 $('box').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const f=b.closest('form');
  if(b.dataset.do==='use'){f.elements.h.value=b.dataset.text;f.elements.h.focus();return}
- run(f,()=>save(f.dataset.id,null,'rejected'),'सुझाव हटा दिया। साइट पर कुछ नहीं बदला।')});
+ if(b.dataset.do==='unpic')return run(f,()=>save(null,L=>{const o=L.find(w=>same(w.w,f.dataset.old));if(!o)throw Error('gone');const was=o.img;delete o.img;delete o.imgby;return was},'',true),`"${f.dataset.old}" से फ़ोटो हट गई।`);
+ const pic=S.find(x=>x.id===f.dataset.id)?.kind==='photo';run(f,()=>save(f.dataset.id,null,'rejected',pic),`${pic?'फ़ोटो हटा दी':'सुझाव हटा दिया'}। साइट पर कुछ नहीं बदला।`)});
 document.querySelector('.chips').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){tab=t;say('');draw()}});
 $('fw').addEventListener('input',draw);
 const fail=e=>{console.error(e);say('सुझाव नहीं खुल सके। इंटरनेट देखकर "ताज़ा करें" दबाएँ।',true)};
