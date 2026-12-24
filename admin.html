@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>एडमिन: अंगिका डिक्शनरी</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.bar{background:#7d0a45;color:#fff}.bar .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+.bar h1{font-size:30px}.bar a,.bar button{color:#fff}.bar div div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+main{max-width:820px!important}#msg{min-height:1.5em;margin:0 0 14px;font-weight:600}#msg.bad{color:var(--word)}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.card h3{overflow-wrap:anywhere}.said{border-left:4px solid var(--green);padding-left:12px;margin:10px 0;overflow-wrap:anywhere}.said p{margin:2px 0}
+.who{font-size:15px;color:var(--soft);margin:6px 0 0;overflow-wrap:anywhere}.now{margin:6px 0 0}
+.card label{margin:10px 0 4px;font-size:15px}
+.card input,.card select,.card textarea,#fw{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:400 17px Mukta,sans-serif;background:var(--bg);color:var(--ink)}
+.card textarea{height:76px;padding-block:8px;resize:vertical}.kind{font-size:14px;font-weight:600;color:var(--green);margin:0}
+#fw{margin-bottom:14px}#in{text-align:center;padding-block:40px}
+</style></head><body>
+<div class="bar"><div class="in"><h1>एडमिन</h1><div><a href="./">डिक्शनरी देखें</a><button type="button" id="out" hidden>लॉगआउट</button></div></div></div>
+<main class="in"><p id="msg" role="status">खुल रहा है…</p>
+<div id="in" hidden><h2>एडमिन लॉगिन</h2><p>लोगों के सुझाव देखने और अप्रूव करने के लिए अपने Google अकाउंट से लॉगिन करें।</p><button type="button" class="go" id="login">Google से लॉगिन करें</button></div>
+<div id="panel" hidden><div class="chips" role="group" aria-label="क्या देखना है"><button type="button" data-t="new" aria-pressed="true">नए सुझाव</button><button type="button" data-t="words" aria-pressed="false">शब्द सुधारें</button><button type="button" id="again">ताज़ा करें</button></div>
+<input id="fw" type="search" placeholder="शब्द खोजें" aria-label="शब्द खोजें" hidden><div id="box"></div></div></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,getDocs,collection,query,where,limit,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-lite.js';
+// these values are public by design; the database's access rules decide who may read or change what
+const app=initializeApp({apiKey:'AIzaSyB_ITsgq85eNn0sd2LjRRlRRynHvPRbuhU',authDomain:'angika-dictionary.firebaseapp.com',projectId:'angika-dictionary',appId:'1:590511110375:web:09d2eb7b986fee730eca42'});
+const auth=getAuth(app),db=getFirestore(app),LIST=doc(db,'public','words');
+/*TEST*/
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+const CATS=['कपड़े','खाना','खेती-पशु','घर-रसोई','प्रकृति','बोलचाल','और'],KIND={new:'नया शब्द',fix:'सुझाव',no:'असहमत',yes:'सहमत'};
+let W=[],S=[],tab='new',busy=false;
+// rough Roman spelling for a Devanagari word; the admin can correct it
+const C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h'},
+V={'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऋ':'ri','ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','े':'e','ै':'ai','ो':'o','ौ':'au','ृ':'ri','ं':'n','ँ':'n'};
+const roman=s=>{let o='';s=s.normalize('NFD').replace(/\u093c/g,'');for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];o+=C[c]?C[c]+(n&&(C[n]||n==='ं'||n==='ँ')?'a':''):V[c]??(/[\x20-\x7e]/.test(c)?c:'')}return o};
+const NAG=/[\u0900-\u097f]/;
+const same=(a,b)=>a.normalize('NFC').trim()===b.normalize('NFC').trim();
+const fields=v=>`<div class="two"><div><label>अंगिका शब्द (हिन्दी अक्षरों में)<input name="w" maxlength="60" value="${esc(v.w)}"></label></div><div><label>English अक्षरों में<input name="r" maxlength="60" value="${esc(v.r)}"></label></div></div>
+<label>हिन्दी अर्थ<textarea name="h" maxlength="600">${esc(v.h)}</textarea></label><label>English अर्थ<input name="e" maxlength="200" value="${esc(v.e)}"></label><label>उदाहरण वाक्य<input name="x" maxlength="400" value="${esc(v.x)}"></label>
+<div class="two"><div><label>श्रेणी<select name="c">${CATS.map(c=>`<option${c===(v.c||'और')?' selected':''}>${c}</option>`).join('')}</select></label></div><div><label>साइट पर किसका नाम (खाली छोड़ सकते हैं)<input name="by" maxlength="160" value="${esc(v.by)}"></label></div></div>`;
+const when=t=>t?.toDate?t.toDate().toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+function card(d){
+ const o=W.find(w=>same(w.w,d.word)),credit=d.credit==='yes'?d.name+', '+d.district:'';
+ const vote=o&&(d.kind==='yes'||(d.kind==='no'&&!d.text));
+ const v=o?{...o,h:o.h||d.text,e:o.e||d.english,x:o.x||d.example,by:o.by||(d.kind==='no'?'':credit)}:{w:NAG.test(d.word)?d.word:'',r:NAG.test(d.word)?roman(d.word):d.word,h:d.text,e:d.english,x:d.example,c:'और',by:credit};
+ return `<form class="card" data-id="${esc(d.id)}" data-old="${esc(o?.w)}"><p class="kind">${KIND[d.kind]||''}${d.kind==='new'&&o?' (यह शब्द पहले से है, अप्रूव करने पर उसी में बदलाव होगा)':''}</p><h3>${esc(d.word)}</h3>
+ ${o?`<p class="now">अभी साइट पर: ${o.h?esc(o.h)+(o.e?' · '+esc(o.e):''):'अर्थ नहीं है'}</p>`:''}
+ ${d.text||d.english||d.example?`<div class="said">${d.text?`<p>${esc(d.text)}</p>`:''}${d.english?`<p>English: ${esc(d.english)}</p>`:''}${d.example?`<p>उदाहरण: ${esc(d.example)}</p>`:''}</div>`:''}
+ <p class="who">${esc([d.name,d.panchayat,d.block,d.district,d.state].filter(Boolean).join(', '))}<br>${esc(d.email)} · ${esc(when(d.at))}${d.credit==='yes'?'':' · नाम न दिखाने को कहा है'}</p>
+ ${vote?'':fields(v)}
+ <div class="end">${!vote&&o?.h&&d.text?`<button type="button" data-do="use" data-text="${esc(d.text)}">सुझाव को हिन्दी अर्थ में रखें</button>`:''}<button type="button" data-do="no">हटाएँ</button><button class="go">${vote?(d.kind==='yes'?'सहमति गिनें':'असहमति गिनें'):'अप्रूव करें'}</button></div></form>`;
+}
+function draw(){
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+ document.querySelector('[data-t=new]').textContent=`नए सुझाव (${S.length})`;$('fw').hidden=tab!=='words';
+ if(tab==='new'){$('box').innerHTML=S.map(card).join('')||'<p>अभी कोई नया सुझाव नहीं है।</p>';return}
+ const q=$('fw').value.trim().toLowerCase(),L=W.filter(w=>q?[w.w,w.r,w.h,w.e].join(' ').toLowerCase().includes(q):!w.h);
+ $('box').innerHTML=(q?'':`<p>इन ${L.length} शब्दों का अर्थ अभी खाली है। किसी और शब्द के लिए ऊपर खोजें।</p>`)+L.slice(0,20).map(w=>`<form class="card" data-old="${esc(w.w)}"><h3>${esc(w.w)}</h3>${fields(w)}<div class="end"><button class="go">सेव करें</button></div></form>`).join('')+(L.length>20?`<p>पहले 20 दिख रहे हैं। बाकी के लिए खोजें।</p>`:q&&!L.length?'<p>यह शब्द नहीं मिला।</p>':'');
+}
+async function load(){
+ say('सुझाव आ रहे हैं…');
+ const [l,s]=await Promise.all([getDoc(LIST),getDocs(query(collection(db,'suggestions'),where('status','==','new'),limit(200)))]);
+ W=l.exists()?JSON.parse(l.data().json):await (await fetch('words.json')).json();
+ S=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.at?.seconds||0)-(b.at?.seconds||0));
+ say('');draw();
+}
+// change the published list and close the suggestion in one step, always starting from the newest list
+async function save(id,change,status){
+ const first=await (await fetch('words.json')).json();
+ return runTransaction(db,async t=>{
+  let L=null;
+  if(change){const l=await t.get(LIST);L=l.exists()?JSON.parse(l.data().json):first;change(L);const json=JSON.stringify(L);if(new Blob([json]).size>1e6)throw Error('full');t.set(LIST,{json,at:serverTimestamp()})}
+  if(id)t.update(doc(db,'suggestions',id),{status,done:serverTimestamp()});
+  return L;
+ });
+}
+async function run(form,job,done){
+ if(busy)return;busy=true;form.querySelectorAll('button').forEach(b=>b.disabled=true);say('सेव हो रहा है…');
+ try{const L=await job();if(L)W=L;if(form.dataset.id)S=S.filter(d=>d.id!==form.dataset.id);
+  if(form.dataset.id||tab==='words')form.remove();document.querySelector('[data-t=new]').textContent=`नए सुझाव (${S.length})`;
+  if(!$('box').querySelector('form'))draw();say(done)}
+ catch(e){console.error(e);form.querySelectorAll('button').forEach(b=>b.disabled=false);say(e.message==='dup'?'इस नाम का शब्द पहले से है। दूसरी वर्तनी लिखें या उसी शब्द को सुधारें।':e.message==='gone'?'यह शब्द सूची में नहीं मिला। "ताज़ा करें" दबाएँ।':e.message==='full'?'शब्दों की सूची की जगह भर गई है। Claude को बताएँ।':'सेव नहीं हुआ। इंटरनेट देखकर दोबारा दबाएँ।',true)}
+ finally{busy=false}
+}
+$('box').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,old=f.dataset.old,d=S.find(x=>x.id===f.dataset.id);
+ if(!f.elements.w){const k=d.kind==='yes'?'a':'d';return run(f,()=>save(d.id,L=>{const o=L.find(w=>same(w.w,old));if(!o)throw Error('gone');o[k]=(+o[k]||0)+1},'approved'),`"${old}" में गिन लिया।`)}
+ const v={};for(const k of ['w','r','h','e','x','c','by'])v[k]=f.elements[k].value.trim();
+ if(!NAG.test(v.w)){say('अंगिका शब्द हिन्दी अक्षरों में लिखें।',true);f.elements.w.focus();return}
+ if(d&&!v.h){say('हिन्दी अर्थ लिखें।',true);f.elements.h.focus();return}
+ v.r=v.r||roman(v.w);v.s=v.h?'A':'N';
+ run(f,()=>save(d?.id,L=>{const i=old?L.findIndex(w=>same(w.w,old)):-1;if(old&&i<0)throw Error('gone');if(L.some((w,j)=>j!==i&&same(w.w,v.w)))throw Error('dup');
+  const n={...(i<0?{}:L[i]),...v};if(!n.by)delete n.by;if(d?.kind==='no')n.d=(+n.d||0)+1;
+  if(i<0)L.push(n);else L[i]=n;L.sort((a,b)=>a.w.localeCompare(b.w,'hi'))},'approved'),`"${v.w}" साइट पर आ गया।`);
+});
+$('box').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const f=b.closest('form');
+ if(b.dataset.do==='use'){f.elements.h.value=b.dataset.text;f.elements.h.focus();return}
+ run(f,()=>save(f.dataset.id,null,'rejected'),'सुझाव हटा दिया। साइट पर कुछ नहीं बदला।')});
+document.querySelector('.chips').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){tab=t;say('');draw()}});
+$('fw').addEventListener('input',draw);
+const fail=e=>{console.error(e);say('सुझाव नहीं खुल सके। इंटरनेट देखकर "ताज़ा करें" दबाएँ।',true)};
+$('again').addEventListener('click',()=>load().catch(fail));
+$('login').addEventListener('click',()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});signInWithPopup(auth,p).catch(e=>{if(!/popup-closed|cancelled/.test(e.code))say('लॉगिन नहीं हुआ। दोबारा कोशिश करें। ('+e.code+')',true)})});
+$('out').addEventListener('click',()=>signOut(auth));
+// the database refuses everyone except the admin, so the first read tells who this is
+onAuthStateChanged(auth,async u=>{
+ const show=ok=>{$('in').hidden=ok;$('panel').hidden=!ok;$('out').hidden=!u;try{ok?localStorage.setItem('angika-admin','1'):localStorage.removeItem('angika-admin')}catch{}};
+ if(!u){S=[];$('box').innerHTML='';show(false);say('');return}
+ try{await load();show(true)}
+ catch(e){if(e.code==='permission-denied'){show(false);say(`${u.email} एडमिन अकाउंट नहीं है। लॉगआउट करके सही अकाउंट चुनें।`,true)}else{show(true);fail(e)}}
+});
+</script></body></html>
