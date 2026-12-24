@@ -75,7 +75,7 @@ function draw(){
  const t=$('q').value.trim(),R=t?find(t,W.length):{near:false,L:W};
  const L=R.L.filter(w=>cat==='सभी'||(cat===ASK?w.s==='N':w.c===cat));
  $('n').textContent=L.length?(R.near?'यह वर्तनी नहीं मिली। इससे मिलते-जुलते शब्द: ':'')+L.length+' शब्द':'यह शब्द अभी डिक्शनरी में नहीं है। दूसरी वर्तनी या श्रेणी "सभी" चुनकर देखें।';
- $('list').innerHTML=L.map(w=>`<li>${w.img?`<img ${w.img.startsWith('db:')?'data-p':'src'}="${esc(w.img)}" alt="${esc(w.w)}" loading="lazy">`:''}<h3>${esc(w.w)}<small lang="en">${esc(w.r)}</small></h3>${w.h?`<p>${esc(w.h)}</p><p class="en" lang="en">${esc(w.e)}</p>`:''}${w.x?`<p class="ex">${esc(w.x)}</p>`:''}${st[w.s]?`<p class="st q">${st[w.s]}</p>`:''}<div class="act">${w.h?`<button type="button" data-a="yes" data-w="${esc(w.w)}">सहमत${w.a?' '+(+w.a):''}</button><button type="button" data-a="no" data-w="${esc(w.w)}">असहमत${w.d?' '+(+w.d):''}</button>`:''}<button type="button" data-a="fix" data-w="${esc(w.w)}">${w.h?'सुझाव दें':'अर्थ बताएँ'}</button><button type="button" data-a="photo" data-w="${esc(w.w)}">फ़ोटो भेजें</button></div>${w.by?`<p class="by">जोड़ा: ${esc(w.by)}</p>`:''}${w.imgby?`<p class="by">फ़ोटो: ${esc(w.imgby)}</p>`:''}</li>`).join('');
+ $('list').innerHTML=L.map(w=>`<li>${w.img?`<img ${w.img.startsWith('db:')?'data-p':'src'}="${esc(w.img)}" alt="${esc(w.w)}" loading="lazy">`:''}<h3>${esc(w.w)}<small lang="en">${esc(w.r)}</small></h3>${w.h?`<p>${esc(w.h)}</p><p class="en" lang="en">${esc(w.e)}</p>`:''}${w.x?`<p class="ex">${esc(w.x)}</p>`:''}${st[w.s]?`<p class="st q">${st[w.s]}</p>`:''}<div class="act">${w.h?`<button type="button" data-a="yes" data-w="${esc(w.w)}">सहमत${w.a?' '+(+w.a):''}</button><button type="button" data-a="no" data-w="${esc(w.w)}">असहमत${w.d?' '+(+w.d):''}</button>`:''}<button type="button" data-a="fix" data-w="${esc(w.w)}">${w.h?'सुझाव दें':'अर्थ बताएँ'}</button><button type="button" data-a="photo" data-w="${esc(w.w)}">फ़ोटो भेजें</button></div>${w.src?`<p class="by">संदर्भ: ${/^https:\/\//.test(w.su||'')?`<a href="${esc(w.su)}" target="_blank" rel="noopener">${esc(w.src)}</a>`:esc(w.src)}</p>`:''}${w.by?`<p class="by">जोड़ा: ${esc(w.by)}</p>`:''}${w.imgby?`<p class="by">फ़ोटो: ${esc(w.imgby)}</p>`:''}</li>`).join('');
 }
 // approved photos sit in the database and load only when they come near the screen
 const pics=new Map(),near=new IntersectionObserver(E=>{for(const {isIntersecting,target:i} of E)if(isIntersecting){near.unobserve(i);const p=i.dataset.p;
@@ -85,16 +85,19 @@ new MutationObserver(()=>document.querySelectorAll('img[data-p]').forEach(i=>nea
 $('q').addEventListener('input',draw);suggest($('q'),$('qs'),w=>{$('q').value=w.w;draw()},'');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);draw()});
 const DB='https://firestore.googleapis.com/v1/projects/angika-dictionary/databases/(default)/documents';
-let live=false;
+let live=false,list=null,books=[];
+// words from old books live in their own file; an entry in the approved list always wins over the book entry
+const merge=(L,B)=>{const has=new Set(L.flatMap(w=>[w.w,w.was]).filter(Boolean).map(x=>x.normalize('NFC')));return[...L,...B.filter(w=>!has.has(w.w.normalize('NFC')))].sort((a,b)=>a.w.localeCompare(b.w,'hi'))};
 const load=d=>{
- W=d.map(w=>({...w,k:fold([w.w,w.r,w.h,w.e].join(' ')),p:key(w.w),p2:key(w.r)}));
+ list=d;W=merge(d,books).map(w=>({...w,k:fold([w.w,w.r,w.h,w.e].join(' ')),p:key(w.w),p2:key(w.r)}));
  const L=['सभी',...new Set(W.map(w=>w.c).filter(c=>c!=='और')),'और',ASK];if(!L.includes(cat))cat='सभी';
  $('chips').innerHTML=L.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');draw();
 };
 // words.json shows at once; the approved list from the database replaces it as soon as it arrives
 const file=fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!live)load(d)});
 const base=fetch(DB+'/public/words').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const L=JSON.parse(d.fields.json.stringValue);live=true;load(L)});
-Promise.allSettled([file,base]).then(()=>{if(!W.length)$('n').textContent='शब्द लोड नहीं हो सके। पेज दोबारा खोलें।'});
+const old=fetch('books.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{books=d;if(list)load(list)});
+Promise.allSettled([file,base,old]).then(()=>{if(!W.length)$('n').textContent='शब्द लोड नहीं हो सके। पेज दोबारा खोलें।'});
 try{$('adm').hidden=!localStorage.getItem('angika-admin')}catch{}
 
 // ---- contributions ----
